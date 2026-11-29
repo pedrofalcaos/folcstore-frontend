@@ -13,6 +13,12 @@ descritos abaixo ainda são referência das funcionalidades não migradas.
 Testes: `npm run test:recommendations`, `npm run test:e2e` (Chrome instalado e backend
 em pasta irmã) e `npm run build`.
 
+Plano de Testes E2 (TC01–TC17) automatizado: `npm run test:plano`. Sobe o backend da
+pasta irmã com um banco temporário importado do `base-db.json` (equivalente ao
+`npm run produzirDB`) e o Next em portas próprias (3200/3203). As contas do plano usam
+a senha `SEED_PASSWORD` (padrão `senha123`), não `senha`. O TC10 fica marcado como
+`fixme`: o checkout atual não tem campos de cartão.
+
 <div align="center">
 
 # 🏺 FolcStore — Marketplace de Artesanato

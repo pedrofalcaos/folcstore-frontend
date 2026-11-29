@@ -9,7 +9,7 @@ test('cadastro inválido informa o campo e erro 400 aparece sem erro de console'
   await page.getByRole('button', { name: 'Entrar como Cliente' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'A senha precisa ter pelo menos 8 caracteres.' })).toBeVisible();
   await page.goto('/customer/register');
-  const campos = { nome: 'Pessoa Teste', cpf: '11122233344', email: 'formulario@example.com', senha: '123456',
+  const campos = { nome: 'Pessoa Teste', cpf: '11144477735', email: 'formulario@example.com', senha: '123456',
     telefone: '81999990000', cep: '50000-000', rua: 'Rua de teste', numero: '10', bairro: 'Centro', cidade: 'Recife', estado: 'pe' };
   for (const [campo, valor] of Object.entries(campos)) await page.locator(`input[name="${campo}"]`).fill(valor);
   await page.getByRole('button', { name: 'Criar conta de Comprador' }).click();
@@ -28,7 +28,7 @@ test('cadastro, carrinho persistido e confirmação recuperada sem pedido duplic
   const erros: string[] = [];
   page.on('pageerror', error => erros.push(error.message));
   await page.goto('/customer/register');
-  const cadastro = { nome: 'Comprador Navegador', cpf: '11122233344', email: `comprador-${Date.now()}@example.com`,
+  const cadastro = { nome: 'Comprador Navegador', cpf: '11144477735', email: `comprador-${Date.now()}@example.com`,
     senha: 'SenhaDeTeste123!', telefone: '81999990000', cep: '50000-000', rua: 'Rua de teste', numero: '10',
     bairro: 'Centro', complemento: '', cidade: 'Recife', estado: 'PE' };
   for (const [campo, valor] of Object.entries(cadastro)) await page.locator(`input[name="${campo}"]`).fill(valor);

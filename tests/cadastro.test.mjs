@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validarCadastro } from '../src/services/cadastroValidation.ts';
+import { cpfValido, validarCadastro } from '../src/services/cadastroValidation.ts';
 
-const cadastro = { nome: 'Pessoa Teste', telefone: '81999990000', cpf: '111.222.333-44', email: 'pessoa@example.com',
+const cadastro = { nome: 'Pessoa Teste', telefone: '81999990000', cpf: '111.444.777-35', email: 'pessoa@example.com',
   senha: 'SenhaTeste123', cep: '50000-000', rua: 'Rua de teste', numero: '10', bairro: 'Centro', cidade: 'Recife', estado: 'pe', complemento: '' };
 
 test('cadastro aceita CPF/CEP formatados e UF minúscula', () => {
@@ -11,6 +11,18 @@ test('cadastro aceita CPF/CEP formatados e UF minúscula', () => {
 test('senha curta e senha multibyte longa recebem mensagem específica', () => {
   assert.match(validarCadastro({ ...cadastro, senha: '123456' }), /pelo menos 8/);
   assert.match(validarCadastro({ ...cadastro, senha: 'á'.repeat(37) }), /72 bytes/);
+});
+test('senha de cadastro exige minúscula, maiúscula e número, como o backend', () => {
+  assert.match(validarCadastro({ ...cadastro, senha: 'SENHATESTE123' }), /minúscula/);
+  assert.match(validarCadastro({ ...cadastro, senha: 'senhateste123' }), /maiúscula/);
+  assert.match(validarCadastro({ ...cadastro, senha: 'SenhaTeste' }), /número/);
+});
+test('CPF com dígito verificador errado ou repetido é recusado', () => {
+  assert.equal(cpfValido('529.982.247-25'), true);
+  for (const cpf of ['529.982.247-24', '111.222.333-44', '111.111.111-11']) {
+    assert.equal(cpfValido(cpf), false, cpf);
+    assert.match(validarCadastro({ ...cadastro, cpf }), /CPF inválido/);
+  }
 });
 test('CPF, CEP e UF inválidos são identificados antes do envio', () => {
   assert.match(validarCadastro({ ...cadastro, cpf: '123' }), /CPF/);

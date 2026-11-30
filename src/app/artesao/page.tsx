@@ -10,7 +10,8 @@ import {
 } from '@chakra-ui/react';
 import { FiPackage, FiLogOut, FiHome } from 'react-icons/fi';
 import { orderService } from '@/services/orderService';
-import { apiService } from '@/services/apiService';
+import { avaliacaoService } from '@/services/avaliacaoService';
+import { mensagemErro } from '@/services/backendApi';
 import { Order } from '@/types/order';
 import { Avaliacao } from '@/types/avaliacao';
 
@@ -38,6 +39,7 @@ export default function Artesao() {
     const [compraEditando, setCompraEditando] = useState<Order | null>(null);
     const [codigoPostagem, setCodigoPostagem] = useState('');
     const [salvandoEnvio, setSalvandoEnvio] = useState(false);
+    const [erroEnvio, setErroEnvio] = useState('');
 
     useEffect(() => {
         if (!mounted) return;
@@ -54,10 +56,8 @@ export default function Artesao() {
 
             try {
                 const [pedidos, avaliacoesRes] = await Promise.all([
-                    orderService.getComprasPorArtesao(artesao.id),
-                    apiService.get<Avaliacao[]>('/avaliacoes', { params: { idArtesao: artesao.id } })
-                        .then(res => res.data)
-                        .catch(() => [])
+                    orderService.getVendasDoArtesao(),
+                    avaliacaoService.getPorArtesao(artesao.id).catch(() => [])
                 ]);
 
                 setCompras(pedidos || []);
@@ -89,6 +89,7 @@ export default function Artesao() {
     const handleAbrirModal = (compra: Order) => {
         setCompraEditando(compra);
         setCodigoPostagem(compra.codigoPostagem || '');
+        setErroEnvio('');
         setModalAberto(true);
     };
 
@@ -97,6 +98,7 @@ export default function Artesao() {
         if (!compraEditando || !compraEditando.id) return;
 
         setSalvandoEnvio(true);
+        setErroEnvio('');
         try {
             const atualizada = await orderService.declararPostagem(compraEditando.id, codigoPostagem);
 
@@ -107,7 +109,7 @@ export default function Artesao() {
             setModalAberto(false);
             setCompraEditando(null);
         } catch (error) {
-            console.error("Erro ao declarar postagem", error);
+            setErroEnvio(mensagemErro(error, 'Não foi possível salvar o envio.'));
         } finally {
             setSalvandoEnvio(false);
         }
@@ -115,7 +117,7 @@ export default function Artesao() {
 
     // Cálculos para os indicadores
     const faturamentoAtelie = compras.reduce((acc, curr) => acc + (curr.precoUnitario || 0), 0);
-    const pedidosParaPostar = compras.filter((o) => o.situacaoEntrega === "aguardadoEnvio" || !o.situacaoEntrega || o.situacaoEntrega !== "Enviado");
+    const pedidosParaPostar = compras.filter((o) => o.situacaoEntrega === "aguardadoEnvio");
 
     return (
         <Box bg="#FAF8F5" minH="100vh" py={8} px={{ base: 4, md: 8 }}>
@@ -263,9 +265,11 @@ export default function Artesao() {
                                                         )}
                                                     </Table.Cell>
                                                     <Table.Cell textAlign="center">
-                                                        {compra.situacaoEntrega === "Enviado" ? (
+                                                        {compra.situacaoEntrega !== "aguardadoEnvio" ? (
                                                             <VStack gap={1} align="center">
-                                                                <Badge colorPalette="green">Enviado</Badge>
+                                                                <Badge colorPalette={compra.situacaoEntrega === "Entregue" ? "blue" : "green"}>
+                                                                    {compra.situacaoEntrega}
+                                                                </Badge>
                                                                 <Text fontSize="2xs" color="gray.600">
                                                                     Rast.: {compra.codigoPostagem}
                                                                 </Text>
@@ -341,6 +345,7 @@ export default function Artesao() {
                                         <Text fontSize="sm" color="gray.600">
                                             Produto: <b>{compraEditando?.tituloProduto}</b>
                                         </Text>
+                                        {erroEnvio && <Text role="alert" color="red.600" fontSize="sm">{erroEnvio}</Text>}
                                         <Field.Root required>
                                             <Field.Label>Código de Postagem (Rastreio)</Field.Label>
                                             <Input

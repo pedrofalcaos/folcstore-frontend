@@ -25,13 +25,16 @@ import { FiArrowLeft, FiCheck, FiEye, FiTruck, FiShield, FiAlertCircle } from 'r
 import { productService } from '@/services/productService';
 import { sessionStore } from '@/store/sessionStore';
 import { CriarProdutoDTO } from '@/types/product';
+import { useCategorias } from '../../../components/useCategorias';
 
 export default function NovoProdutoLotePage() {
   const router = useRouter();
   const artesao = sessionStore((state) => state.artesao);
 
   const [titulo, setTitulo] = useState('');
-  const [categoria, setCategoria] = useState('Cerâmica Tradicional');
+  const categorias = useCategorias();
+  const [categoriaEscolhida, setCategoria] = useState('');
+  const categoria = categoriaEscolhida || categorias[0] || '';
   const [regiaoProducao, setRegiaoProducao] = useState(artesao?.regiaoProducao || 'Caruaru, PE');
   const [nomeArtesao, setNomeArtesao] = useState(artesao?.nome || '');
   const [descricao, setDescricao] = useState('');
@@ -248,11 +251,7 @@ export default function NovoProdutoLotePage() {
                           fontSize: '14px',
                         }}
                       >
-                        <option value="Cerâmica Tradicional">Cerâmica Tradicional</option>
-                        <option value="Madeira e Xilogravura">Madeira e Xilogravura</option>
-                        <option value="Fibras Naturais">Fibras Naturais</option>
-                        <option value="Rendas e Bordados">Rendas e Bordados</option>
-                        <option value="Utilidades Domésticas">Utilidades Domésticas</option>
+                        {categorias.map((nome) => <option key={nome} value={nome}>{nome}</option>)}
                       </select>
                     </Field.Root>
                   </GridItem>

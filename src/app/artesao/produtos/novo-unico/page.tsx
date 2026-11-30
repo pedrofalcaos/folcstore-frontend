@@ -25,6 +25,7 @@ import { FiArrowLeft, FiCheck, FiLock, FiEye, FiTrendingUp } from 'react-icons/f
 import { productService } from '@/services/productService';
 import { sessionStore } from '@/store/sessionStore';
 import { CriarProdutoDTO } from '@/types/product';
+import { useCategorias } from '../../../components/useCategorias';
 
 export default function NovoProdutoUnicoPage() {
   const router = useRouter();
@@ -32,7 +33,9 @@ export default function NovoProdutoUnicoPage() {
   const artesao = sessionStore((state) => state.artesao);
 
   const [titulo, setTitulo] = useState('');
-  const [categoria, setCategoria] = useState('Cerâmica');
+  const categorias = useCategorias();
+  const [categoriaEscolhida, setCategoria] = useState('');
+  const categoria = categoriaEscolhida || categorias[0] || '';
   const [regiaoProducao, setRegiaoProducao] = useState(artesao?.regiaoProducao || 'Caruaru, PE');
   const [nomeArtesao, setNomeArtesao] = useState(artesao?.nome || '');
   const [descricao, setDescricao] = useState('');
@@ -99,7 +102,7 @@ export default function NovoProdutoUnicoPage() {
       router.push('/artesao/produtos');
     } catch (err) {
       console.error(err);
-      setErroValidacao('Falha ao registrar produto na API. Verifique a conexão com o json-server.');
+      setErroValidacao('Falha ao registrar produto na API. Verifique os dados e a conexão com a API.');
     } finally {
       setCarregando(false);
     }
@@ -211,12 +214,7 @@ export default function NovoProdutoUnicoPage() {
                           fontSize: '14px',
                         }}
                       >
-                        <option value="Cerâmica">Cerâmica</option>
-                        <option value="Madeira">Madeira</option>
-                        <option value="Têxtil & Renda">Têxtil & Renda</option>
-                        <option value="Xilogravura">Xilogravura</option>
-                        <option value="Arte Sacra e Escultura">Arte Sacra e Escultura</option>
-                        <option value="Decoração">Decoração</option>
+                        {categorias.map((nome) => <option key={nome} value={nome}>{nome}</option>)}
                       </select>
                     </Field.Root>
                   </GridItem>

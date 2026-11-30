@@ -36,6 +36,9 @@ async function payloadProduto(produto: CriarProdutoDTO) {
 }
 
 export const productService = {
+  async getCategorias(): Promise<string[]> {
+    return (await backendApi.get<{ id: string; nome: string }[]>('/categorias')).data.map(c => c.nome);
+  },
   getAll: () => listar(),
   getByArtesao: (idArtesao: string) => listar({ idArtesao }),
   searchByText: (busca: string) => listar({ busca }),

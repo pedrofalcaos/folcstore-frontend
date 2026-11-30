@@ -7,6 +7,7 @@ import { sessionStore } from '@/store/sessionStore';
 import { orderService } from '@/services/orderService';
 import { avaliacaoService } from '@/services/avaliacaoService';
 import { Order } from '@/types/order';
+import { mensagemErro } from '@/services/backendApi';
 import { 
     Box, Button, Container, Flex, Heading, HStack, Text, VStack, 
     Spinner, Table, Badge, Dialog, Portal, Input, Field, Textarea 
@@ -30,6 +31,7 @@ export default function MeusPedidosPage() {
     const [nota, setNota] = useState<string>('10');
     const [comentario, setComentario] = useState<string>('');
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [erro, setErro] = useState('');
 
     useEffect(() => {
         if (!mounted) return;
@@ -39,7 +41,7 @@ export default function MeusPedidosPage() {
         }
 
         setIsLoading(true);
-        orderService.getComprasPorComprador(customer.id)
+        orderService.getComprasDoComprador()
             .then(setPedidos)
             .finally(() => setIsLoading(false));
     }, [mounted, customer, router]);
@@ -48,11 +50,12 @@ export default function MeusPedidosPage() {
 
     const handleDeclararRecebido = async (idPedido: string) => {
         if (!idPedido) return;
+        setErro('');
         try {
             const atualizado = await orderService.declararRecebimento(idPedido);
             setPedidos((lista) => lista.map(p => String(p.id) === String(atualizado.id) ? { ...p, ...atualizado } : p));
         } catch (error) {
-            console.error("Erro ao atualizar para recebido");
+            setErro(mensagemErro(error, 'Não foi possível confirmar o recebimento.'));
         }
     };
 
@@ -60,32 +63,24 @@ export default function MeusPedidosPage() {
         setPedidoEditando(pedido);
         setNota('10');
         setComentario('');
+        setErro('');
         setModalAberto(true);
     };
 
     const handleEnviarAvaliacao = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!pedidoEditando || !pedidoEditando.id || !customer) return;
+        if (!pedidoEditando || !pedidoEditando.id) return;
+        const idItem = pedidoEditando.id;
 
         setIsSubmitting(true);
+        setErro('');
         try {
-            await avaliacaoService.criar({
-                idComprador: customer.id,
-                nomeComprador: customer.nome,
-                idArtesao: pedidoEditando.idArtesao,
-                idProduto: pedidoEditando.idProduto,
-                nota: Number(nota),
-                comentario: comentario.trim(),
-                data: new Date().toISOString()
-            });
-
-            const pedidoAtualizado = await orderService.marcarComoAvaliado(pedidoEditando.id);
-            setPedidos((lista) => lista.map(p => String(p.id) === String(pedidoAtualizado.id) ? { ...p, ...pedidoAtualizado } : p));
-
+            await avaliacaoService.criar({ itemPedidoId: idItem, nota: Number(nota), comentario: comentario.trim() });
+            setPedidos((lista) => lista.map(p => p.id === idItem ? { ...p, avaliado: true } : p));
             setModalAberto(false);
             setPedidoEditando(null);
         } catch (error) {
-            console.error("Erro ao enviar avaliação:", error);
+            setErro(mensagemErro(error, 'Não foi possível enviar a avaliação.'));
         } finally {
             setIsSubmitting(false);
         }
@@ -102,6 +97,7 @@ export default function MeusPedidosPage() {
 
                 <Box bg="white" p={6} borderRadius="xl" shadow="sm" borderWidth="1px" borderColor="gray.200">
                     <Heading size="md" mb={6}>Meus Pedidos</Heading>
+                    {erro && !modalAberto && <Text role="alert" color="red.600" mb={4}>{erro}</Text>}
 
                     {isLoading ? (
                         <Flex justify="center" py={10}><Spinner size="lg" color="brand.500" /></Flex>
@@ -164,6 +160,7 @@ export default function MeusPedidosPage() {
                                         <Text fontSize="sm" color="gray.600">
                                             Produto: <b>{pedidoEditando?.tituloProduto}</b>
                                         </Text>
+                                        {erro && <Text role="alert" color="red.600" fontSize="sm">{erro}</Text>}
                                         <Field.Root required>
                                             <Field.Label>Nota (0 a 10)</Field.Label>
                                             <Input

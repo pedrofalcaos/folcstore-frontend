@@ -83,10 +83,7 @@ export default function CustomerDashboard() {
     async function loadRecomendados() {
       if (!customer || products.length === 0) return;
       try {
-        const todasCompras = await orderService.getTodasCompras();
-        const historico = todasCompras.filter(
-          (compra) => String(compra.idComprador) === String(customer.id),
-        );
+        const historico = await orderService.getComprasDoComprador();
         const ids = await buscarRecomendacoes(products, historico);
         const produtosPorId = new Map(products.map((p) => [String(p.id), p]));
         if (ativo) setRecomendados(ids.map((id) => produtosPorId.get(id)).filter((p): p is Product => p !== undefined));

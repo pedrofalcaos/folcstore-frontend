@@ -3,9 +3,10 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { sessionStore } from '@/store/sessionStore';
-import { apiService } from '@/services/apiService';
+import { orderService } from '@/services/orderService';
+import { productService } from '@/services/productService';
+import { userService } from '@/services/userService';
 import { Order } from '@/types/order';
-import { Artesao } from '@/types';
 import {
     Box, Button, Container, Flex, Heading, HStack, Text, VStack,
     SimpleGrid, Card, Spinner, Icon, Table, Badge, Input, Field, Progress
@@ -46,26 +47,26 @@ export default function AdminPage() {
         if (mounted && isAdminLogged()) {
             // Busca pedidos, artesãos e produtos simultaneamente
             Promise.all([
-                apiService.get<Order[]>('/orders'),
-                apiService.get<Artesao[]>('/artesaos'),
-                apiService.get<Product[]>('/products')
+                orderService.getTodasCompras(),
+                userService.getAllArtesaos(),
+                productService.getAll()
             ])
                 .then(([resOrders, resArtesaos, resProducts]) => {
                     // Ordena por data decrescente (mais recentes primeiro)
-                    const sortedOrders = resOrders.data.sort((a, b) => 
+                    const sortedOrders = resOrders.sort((a, b) => 
                         new Date(b.dataCompra).getTime() - new Date(a.dataCompra).getTime()
                     );
                     setOrders(sortedOrders);
 
                     // Cria um dicionário (map) de ID -> Nome do Artesão
                     const map: Record<string, string> = {};
-                    resArtesaos.data.forEach(artesao => {
+                    resArtesaos.forEach(artesao => {
                         map[artesao.id] = artesao.nome;
                     });
                     setArtesaosMap(map);
 
                     // Guarda os produtos no estado para o mapeamento de regiões
-                    setProducts(resProducts.data);
+                    setProducts(resProducts.map(p => ({ id: String(p.id), regiaoProducao: p.regiaoProducao })));
                 })
                 .catch((err) => {
                     console.error("Erro ao buscar dados do dashboard", err);

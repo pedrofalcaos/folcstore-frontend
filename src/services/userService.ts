@@ -4,7 +4,12 @@ import type { Customer, Artesao, Admin, Endereco } from '@/types';
 
 interface UsuarioApi {
   id: string; nome: string; email: string; cpf: string; telefone: string;
-  perfil: 'COMPRADOR' | 'ARTESAO' | 'ADMIN'; enderecos: Endereco[];
+  perfil: 'COMPRADOR' | 'ARTESAO' | 'ADMIN'; enderecos: Endereco[]; regiaoProducao: string; biografia: string;
+}
+/** Perfil público devolvido por GET /artesaos (sem e-mail, com reputação calculada no backend). */
+interface ArtesaoApi {
+  id: string; nome: string; email?: string; cpf?: string; telefone?: string; regiaoProducao?: string; biografia?: string;
+  notaMedia?: number; totalAvaliacoes?: number;
 }
 interface SessaoApi { token: string; usuario: UsuarioApi }
 
@@ -26,6 +31,7 @@ async function cadastrar(dados: Omit<Customer, 'id'> | Omit<Artesao, 'id'>, perf
     enderecos: 'enderecos' in dados ? dados.enderecos.map(({ id: _id, ...endereco }) => ({
       ...endereco, cep: endereco.cep.replace(/\D/g, ''), estado: endereco.estado.trim().toUpperCase(),
     })) : [],
+    ...('regiaoProducao' in dados && { regiaoProducao: dados.regiaoProducao.trim(), biografia: dados.biografia.trim() }),
   };
   try {
     const { data } = await backendApi.post<SessaoApi>('/auth/register', payload);
@@ -38,8 +44,10 @@ async function cadastrar(dados: Omit<Customer, 'id'> | Omit<Artesao, 'id'>, perf
   }
 }
 
-const artesao = (usuario: { id: string; nome: string; email?: string }): Artesao => ({
-  ...usuario, email: usuario.email ?? '', cpf: '', telefone: '', regiaoProducao: '', biografia: '',
+const artesao = (usuario: ArtesaoApi): Artesao => ({
+  id: usuario.id, nome: usuario.nome, email: usuario.email ?? '', cpf: usuario.cpf ?? '', telefone: usuario.telefone ?? '',
+  regiaoProducao: usuario.regiaoProducao ?? '', biografia: usuario.biografia ?? '',
+  notaMedia: usuario.notaMedia, totalAvaliacoes: usuario.totalAvaliacoes,
 });
 
 export const userService = {
@@ -54,9 +62,9 @@ export const userService = {
     return artesao(await cadastrar(dados, 'ARTESAO'));
   },
   async getArtesaoById(id: string): Promise<Artesao> {
-    return artesao((await backendApi.get(`/artesaos/${id}`)).data);
+    return artesao((await backendApi.get<ArtesaoApi>(`/artesaos/${id}`)).data);
   },
   async getAllArtesaos(): Promise<Artesao[]> {
-    return (await backendApi.get<UsuarioApi[]>('/artesaos')).data.map(artesao);
+    return (await backendApi.get<ArtesaoApi[]>('/artesaos')).data.map(artesao);
   },
 };

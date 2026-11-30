@@ -30,8 +30,15 @@ export interface ConfirmacaoCompra {
   enderecoId: string; metodoPagamento: 'PIX' | 'CARTAO'; versaoCarrinho: number; totalEsperadoCentavos: number;
 }
 
+export type SituacaoEntregaApi = 'AGUARDANDO_ENVIO' | 'ENVIADO' | 'ENTREGUE';
+
+export interface ItemPedidoApi {
+  id: string; produtoId: string; idArtesao: string; tituloProduto: string; quantidade: number; precoUnitarioCentavos: number;
+  situacaoEntrega: SituacaoEntregaApi; codigoPostagem: string | null; avaliacao?: { id: string } | null;
+}
+
 export interface PedidoApi {
   id: string; compradorId: string; totalCentavos: number; status: string; criadoEm: string;
   enderecoEntrega: Endereco; metodoPagamento: 'PIX' | 'CARTAO';
-  itens: { id: string; produtoId: string; idArtesao: string; tituloProduto: string; quantidade: number; precoUnitarioCentavos: number }[];
+  itens: ItemPedidoApi[];
 }

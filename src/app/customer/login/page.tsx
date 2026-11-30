@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { sessionStore } from "@/store/sessionStore";
 import { userService } from "@/services/userService";
 import { mensagemErro } from '@/services/backendApi';
-import { validarSenha } from '@/services/cadastroValidation';
 import {
   Box,
   Button,
@@ -46,8 +45,6 @@ export default function CustomerLoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const problema = validarSenha(senha);
-    if (problema) { setError(problema); return; }
     setIsLoading(true);
     setError("");
 

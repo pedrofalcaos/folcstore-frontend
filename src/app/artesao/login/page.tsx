@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { sessionStore } from '@/store/sessionStore';
 import { userService } from '@/services/userService';
+import { mensagemErro } from '@/services/backendApi';
 import {
     Box,
     Button,
@@ -56,8 +57,7 @@ export default function ArtesaoLoginPage() {
                 setError('E-mail ou senha inválidos.');
             }
         } catch (err) {
-            setError('Ocorreu um erro ao tentar fazer login.');
-            console.error(err);
+            setError(mensagemErro(err, 'Ocorreu um erro ao tentar fazer login.'));
         } finally {
             setIsLoading(false);
         }

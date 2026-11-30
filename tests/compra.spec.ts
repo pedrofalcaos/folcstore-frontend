@@ -7,7 +7,8 @@ test('cadastro inválido informa o campo e erro 400 aparece sem erro de console'
   await page.locator('input[type="email"]').fill('formulario@example.com');
   await page.locator('input[type="password"]').fill('123456');
   await page.getByRole('button', { name: 'Entrar como Cliente' }).click();
-  await expect(page.getByRole('alert').filter({ hasText: 'A senha precisa ter pelo menos 8 caracteres.' })).toBeVisible();
+  // No login a regra de tamanho não se aplica: senha errada é só credencial inválida (TC16).
+  await expect(page.getByText('E-mail ou senha inválidos.')).toBeVisible();
   await page.goto('/customer/register');
   const campos = { nome: 'Pessoa Teste', cpf: '11122233344', email: 'formulario@example.com', senha: '123456',
     telefone: '81999990000', cep: '50000-000', rua: 'Rua de teste', numero: '10', bairro: 'Centro', cidade: 'Recife', estado: 'pe' };
